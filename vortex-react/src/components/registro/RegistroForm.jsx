@@ -11,6 +11,8 @@ import { PASSWORD_RULES, formatCedulaRncInput, formatPhoneInput, parsePlanFeatur
 import LegalModal from './LegalModal.jsx';
 import { IDS_PLANES_AUTOSERVICIO } from '../../data/plans.js';
 import { TERMS_SECTIONS, PRIVACY_SECTIONS } from '../../data/legalModal.js';
+import { GIROS_REGISTRO, TIPOS_NEGOCIO } from '../../data/tiposNegocio.js';
+import SelectorOpciones from './SelectorOpciones.jsx';
 
 const STEP_LABELS = { empresa: 'Empresa', usuario: 'Usuario', suscripcion: 'Suscripción', pago: 'Pago' };
 const STRIPE_PENDING_KEY = 'vortex_registro_stripe_pending';
@@ -20,6 +22,9 @@ const INITIAL_FORM = {
   name: '',
   telefono: '',
   documentoFiscal: '',
+  // A qué se dedica (obligatorio): con "Otro" se elige además qué vende.
+  giro: '',
+  tipoNegocio: '',
   nombreAdmin: '',
   email: '',
   password: '',
@@ -129,6 +134,8 @@ export default function RegistroForm() {
       if (soloDigitos.length !== 9 && soloDigitos.length !== 11) {
         return setError('Ingresa un RNC válido (9 dígitos) o una cédula válida (11 dígitos).');
       }
+      if (!form.giro) return setError('Elige a qué se dedica tu negocio.');
+      if (!form.tipoNegocio) return setError('Elige qué vende tu negocio.');
       return setStepIndex((i) => i + 1);
     }
 
@@ -221,10 +228,7 @@ export default function RegistroForm() {
     <div className="regw-form-panel">
       <img className="regw-logo" src="/assets/vortex (1).png" alt="Vortex" />
 
-      <h1>Regístrate</h1>
-      <p className="regw-sub">
-        ¿Ya tienes cuenta? <span className="regw-link">Inicia sesión</span>
-      </p>
+      <h1 className="regw-title">Regístrate</h1>
 
       <div className="regw-progress">
         <div className="regw-progress-row">
@@ -279,6 +283,30 @@ export default function RegistroForm() {
               />
               <span className="regw-hint">¿Todavía no tienes RNC? Puedes registrarte con tu cédula.</span>
             </label>
+            <div className="regw-field">
+              <span>¿A qué se dedica tu negocio?</span>
+              <SelectorOpciones
+                ariaLabel="¿A qué se dedica tu negocio?"
+                opciones={GIROS_REGISTRO}
+                value={form.giro}
+                onChange={(valor) => {
+                  const giro = GIROS_REGISTRO.find((g) => g.value === valor);
+                  setForm((prev) => ({ ...prev, giro: valor, tipoNegocio: giro?.tipo ?? '' }));
+                }}
+              />
+              <span className="regw-hint">Adapta Vortex a tu negocio (menú, módulos, inventario). No se puede cambiar después sin escribirnos.</span>
+            </div>
+            {form.giro === 'otro' && (
+              <div className="regw-field">
+                <span>¿Qué vende tu negocio?</span>
+                <SelectorOpciones
+                  ariaLabel="¿Qué vende tu negocio?"
+                  opciones={TIPOS_NEGOCIO}
+                  value={form.tipoNegocio}
+                  onChange={(valor) => handleChange('tipoNegocio', valor)}
+                />
+              </div>
+            )}
           </>
         )}
 

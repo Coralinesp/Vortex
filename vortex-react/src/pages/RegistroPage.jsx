@@ -10,12 +10,14 @@ export default function RegistroPage() {
 
   return (
     <div className="regw-page">
-      <Link className="regw-back" to="/">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M10 3 4.5 8 10 13" />
-        </svg>
-        Volver al sitio web
-      </Link>
+      <div className="regw-back-row">
+        <Link className="regw-back" to="/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 3 4.5 8 10 13" />
+          </svg>
+          Volver al sitio web
+        </Link>
+      </div>
 
       <div className="regw-card">
         <RegistroForm />

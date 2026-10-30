@@ -1329,11 +1329,19 @@ h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.015em; }
   background: linear-gradient(160deg, #6d70f0 0%, #4459E1 55%, #2A3CBD 100%);
 }
 
+/* Píldora translúcida alineada con el borde izquierdo de la tarjeta (antes era texto suelto en
+   la esquina de la página, fuera del diseño). */
+.regw-back-row { width: 100%; max-width: 1040px; display: flex; }
 .regw-back {
-  align-self: flex-start; width: 100%; max-width: 1040px;
   display: inline-flex; align-items: center; gap: 8px;
-  color: #fff; font-size: .8rem; opacity: .9;
+  padding: 8px 16px 8px 12px; border-radius: 99px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+  color: #fff; font-size: .8rem; font-weight: 600;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background .2s var(--ease), border-color .2s var(--ease);
 }
+.regw-back:hover { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.35); }
+.regw-back:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
 .regw-back svg { width: 15px; height: 15px; transition: transform .2s var(--ease); }
 .regw-back:hover svg { transform: translateX(-3px); }
 
@@ -1353,6 +1361,7 @@ h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.015em; }
 .regw-logo { width: 150px; margin-bottom: 22px; }
 
 .regw-form-panel h1 { font-size: 1.5rem; font-weight: 800; margin: 0 0 4px; color: #fff; }
+.regw-form-panel h1.regw-title { margin-bottom: 22px; }
 .regw-sub { font-size: .82rem; color: var(--text-dim); margin: 0 0 26px; }
 .regw-link { color: #9aa8ff; text-decoration: underline; font-weight: 600; }
 
@@ -1383,6 +1392,42 @@ h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.015em; }
 .regw-field input.is-error { border-color: var(--red); }
 .regw-input-wrap input { padding-right: 42px; }
 .regw-hint { font-size: .72rem; color: var(--text-dim); }
+
+/* Dropdown del registro (SelectorOpciones): mismo aspecto que los inputs y lista oscura. */
+.regw-select { position: relative; }
+.regw-select-trigger {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; border-radius: 10px; cursor: pointer; text-align: left;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  color: #fff; font-size: .9rem; font-family: inherit;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+}
+.regw-select-trigger:hover { background: rgba(255,255,255,.07); }
+.regw-select-trigger:focus-visible, .regw-select.is-open .regw-select-trigger {
+  outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(68,89,225,.28);
+}
+.regw-select-trigger svg { width: 16px; height: 16px; flex: none; color: #9aa8ff; transition: transform .2s var(--ease); }
+.regw-select.is-open .regw-select-trigger svg { transform: rotate(180deg); }
+.regw-select-placeholder { color: #5b6079; }
+.regw-select-list {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px);
+  max-height: 260px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: #141728; border: 1px solid rgba(255,255,255,.1); border-radius: 12px;
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,.6);
+  animation: regw-select-in .14s var(--ease);
+}
+.regw-select.is-up .regw-select-list { top: auto; bottom: calc(100% + 6px); }
+@keyframes regw-select-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.regw-select-list::-webkit-scrollbar { width: 8px; }
+.regw-select-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 99px; }
+.regw-select-option {
+  position: relative; display: grid; gap: 2px; padding: 9px 34px 9px 12px; border-radius: 8px;
+  color: #d9ddf3; font-size: .86rem; cursor: pointer;
+}
+.regw-select-option.is-active { background: rgba(68,89,225,.18); color: #fff; }
+.regw-select-option.is-selected { color: #fff; font-weight: 600; }
+.regw-select-desc { font-size: .72rem; color: var(--text-dim); font-weight: 400; }
+.regw-select-check { position: absolute; right: 12px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); color: #9aa8ff; }
 
 .regw-eye {
   position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #5b6079;

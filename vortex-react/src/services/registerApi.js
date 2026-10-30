@@ -68,7 +68,7 @@ export async function fetchSuscripciones() {
 
 /* POST /api/Empresa/registrar — crea Empresa + Sucursal Principal + Rol Administrador +
    Usuario admin en una sola llamada atómica del backend real de Vortex. */
-export async function registrarEmpresa({ name, nombreAdmin, email, documentoFiscal, password, suscripcionId, telefono }) {
+export async function registrarEmpresa({ name, nombreAdmin, email, documentoFiscal, password, suscripcionId, telefono, tipoNegocio, giro }) {
   const soloDigitos = String(documentoFiscal ?? '').replace(/\D/g, '');
   const esCedula = soloDigitos.length === 11;
 
@@ -83,6 +83,8 @@ export async function registrarEmpresa({ name, nombreAdmin, email, documentoFisc
       nombreAdmin,
       correoAdmin: email,
       password,
+      tipoNegocio,
+      giro,
     },
     fallbackError: 'No se pudo completar el registro.',
   });
