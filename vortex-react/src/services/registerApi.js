@@ -66,6 +66,25 @@ export async function fetchSuscripciones() {
   return json?.data ?? [];
 }
 
+/* GET /api/PadronRnc/publico/{rnc} — nombre y estado de un RNC (9 dígitos) en el padrón de la
+   DGII, sin sesión. Devuelve { estado: 'encontrado', datos } | { estado: 'noEncontrado' } |
+   { estado: 'error' } (sin conexión, límite de consultas...: en ese caso no se bloquea, el
+   backend lo vuelve a validar al registrar). */
+export async function consultarRncPublico(rnc) {
+  try {
+    const res = await fetch(`${API_BASE}/api/PadronRnc/publico/${encodeURIComponent(rnc)}`);
+    // 404 del padrón trae un problem+json; un 404 vacío es un backend que todavía no tiene este
+    // endpoint, y eso no debe bloquear el registro.
+    if (res.status === 404) {
+      return (res.headers.get('content-type') ?? '').includes('json') ? { estado: 'noEncontrado' } : { estado: 'error' };
+    }
+    if (!res.ok) return { estado: 'error' };
+    return { estado: 'encontrado', datos: await res.json() };
+  } catch {
+    return { estado: 'error' };
+  }
+}
+
 /* POST /api/Empresa/registrar — crea Empresa + Sucursal Principal + Rol Administrador +
    Usuario admin en una sola llamada atómica del backend real de Vortex. */
 export async function registrarEmpresa({ name, nombreAdmin, email, documentoFiscal, password, suscripcionId, telefono, tipoNegocio, giro }) {

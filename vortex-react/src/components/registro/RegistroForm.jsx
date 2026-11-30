@@ -6,6 +6,7 @@ import {
   loginUsuario,
   iniciarSuscripcionStripe,
   createPayPalOrder,
+  consultarRncPublico,
 } from '../../services/registerApi.js';
 import { PASSWORD_RULES, formatCedulaRncInput, formatPhoneInput, parsePlanFeatures } from '../../utils/registroHelpers.js';
 import LegalModal from './LegalModal.jsx';
@@ -53,6 +54,24 @@ function EyeIcon({ open }) {
       <path d="M2 12c1.4-2.4 5-7 10-7s8.6 4.6 10 7c-1.4 2.4-5 7-10 7s-8.6-4.6-10-7Z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
+  );
+}
+
+/* Lo que dice la DGII del RNC escrito. */
+function EstadoRncDgii({ consulta }) {
+  if (consulta.estado === 'buscando') return <span className="regw-rnc">Verificando con la DGII…</span>;
+  if (consulta.estado === 'noEncontrado') {
+    return <span className="regw-rnc is-error">Este RNC no aparece en el padrón de la DGII.</span>;
+  }
+  if (consulta.estado !== 'encontrado') return null;
+  const { nombre, estado, permiteRegistro } = consulta.datos;
+  if (!permiteRegistro) {
+    return <span className="regw-rnc is-error">{nombre} · {estado} en la DGII: no se puede registrar con este RNC.</span>;
+  }
+  return (
+    <span className={`regw-rnc ${estado === 'ACTIVO' ? 'is-ok' : 'is-warn'}`}>
+      {estado === 'ACTIVO' ? '✓ ' : ''}{nombre} · {estado === 'ACTIVO' ? 'Activo en la DGII' : `${estado} en la DGII`}
+    </span>
   );
 }
 
@@ -117,6 +136,34 @@ export default function RegistroForm() {
   const fase = PASOS[Math.min(stepIndex, PASOS.length - 1)];
   const TOTAL_PASOS = PASOS.length;
 
+  // RNC (9 dígitos) consultado en el padrón de la DGII mientras se escribe. La cédula no se
+  // consulta. El backend lo vuelve a validar al registrar.
+  const rncEscrito = form.documentoFiscal.replace(/\D/g, '');
+  const [consultaRnc, setConsultaRnc] = useState({ estado: 'idle', rnc: '' });
+  useEffect(() => {
+    if (rncEscrito.length !== 9) {
+      setConsultaRnc({ estado: 'idle', rnc: '' });
+      return undefined;
+    }
+    let cancelado = false;
+    setConsultaRnc({ estado: 'buscando', rnc: rncEscrito });
+    const t = setTimeout(async () => {
+      const r = await consultarRncPublico(rncEscrito);
+      if (cancelado) return;
+      setConsultaRnc({ ...r, rnc: rncEscrito });
+      // Si todavía no escribió el nombre, se llena con el de la DGII.
+      if (r.estado === 'encontrado' && r.datos?.permiteRegistro) {
+        setForm((prev) => (prev.name.trim() ? prev : { ...prev, name: r.datos.nombre }));
+      }
+    }, 350);
+    return () => {
+      cancelado = true;
+      clearTimeout(t);
+    };
+  }, [rncEscrito]);
+  const rncRechazado = consultaRnc.rnc === rncEscrito
+    && (consultaRnc.estado === 'noEncontrado' || (consultaRnc.estado === 'encontrado' && !consultaRnc.datos?.permiteRegistro));
+
   function handleChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
@@ -133,6 +180,11 @@ export default function RegistroForm() {
       const soloDigitos = form.documentoFiscal.replace(/\D/g, '');
       if (soloDigitos.length !== 9 && soloDigitos.length !== 11) {
         return setError('Ingresa un RNC válido (9 dígitos) o una cédula válida (11 dígitos).');
+      }
+      if (soloDigitos.length === 9) {
+        if (consultaRnc.estado === 'buscando') return setError('Estamos verificando tu RNC con la DGII, espera un momento.');
+        if (consultaRnc.estado === 'noEncontrado') return setError('Ese RNC no aparece en el padrón de la DGII. Verifícalo o regístrate con tu cédula.');
+        if (rncRechazado) return setError(`Ese RNC está ${consultaRnc.datos.estado} en la DGII. No se puede registrar una empresa con él.`);
       }
       if (!form.giro) return setError('Elige a qué se dedica tu negocio.');
       if (!form.tipoNegocio) return setError('Elige qué vende tu negocio.');
@@ -282,6 +334,7 @@ export default function RegistroForm() {
                 onChange={(e) => handleChange('documentoFiscal', formatCedulaRncInput(e.target.value))}
               />
               <span className="regw-hint">¿Todavía no tienes RNC? Puedes registrarte con tu cédula.</span>
+              <EstadoRncDgii consulta={consultaRnc} />
             </label>
             <div className="regw-field">
               <span>¿A qué se dedica tu negocio?</span>

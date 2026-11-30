@@ -1392,6 +1392,10 @@ h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.015em; }
 .regw-field input.is-error { border-color: var(--red); }
 .regw-input-wrap input { padding-right: 42px; }
 .regw-hint { font-size: .72rem; color: var(--text-dim); }
+.regw-rnc { font-size: .74rem; color: var(--text-dim); }
+.regw-rnc.is-ok { color: #6ee7a8; }
+.regw-rnc.is-warn { color: #f5c46b; }
+.regw-rnc.is-error { color: #ff9a95; }
 
 /* Dropdown del registro (SelectorOpciones): mismo aspecto que los inputs y lista oscura. */
 .regw-select { position: relative; }
